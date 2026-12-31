@@ -8,7 +8,7 @@ export type ProjectCategory =
 export type ProjectStatus =
   | 'Développé et en ligne'
   | 'En ligne · en évolution'
-  | 'En développement · non fonctionnel à 100%';
+  | 'En développement';
 
 export interface ProjectItem {
   id: string;
@@ -42,11 +42,11 @@ export const PROJECTS: ProjectItem[] = [
     index: '01',
     name: 'MaçonPro Gabon',
     category: 'Plateforme web',
-    status: 'En développement · non fonctionnel à 100%',
+    status: 'En développement',
     schemaType: 'SoftwareApplication',
     applicationCategory: 'BusinessApplication',
     shortDescription:
-      'Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon (projet en cours de développement, pas encore fonctionnel à 100 %).',
+      'Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon.',
     problem:
       'Trouver rapidement un professionnel de la maçonnerie identifiable au Gabon demande souvent des recherches informelles et dispersées, aussi bien pour les particuliers que pour les porteurs de chantiers.',
     objective:

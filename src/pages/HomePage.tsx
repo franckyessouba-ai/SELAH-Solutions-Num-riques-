@@ -289,10 +289,6 @@ export function HomePage() {
                 <p className="mt-5 text-xs text-[#A7A7A7]/85">
                   {featuredLocalized.item.technologies.join(' · ')}
                 </p>
-
-                <p className="mt-2 text-xs italic text-[#A7A7A7]/65">
-                  {featuredLocalized.item.visualNotice}
-                </p>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#1E3A8A]/55 pt-6">

@@ -319,9 +319,9 @@ export interface EnProjectOverride {
 
 export const EN_PROJECTS_BY_ID: Record<string, EnProjectOverride> = {
   'maconpro-gabon': {
-    statusLabel: 'In development · not yet 100% functional',
+    statusLabel: 'In development',
     shortDescription:
-      'Digital platform connecting clients with masonry professionals in Gabon (still in development, not yet ready or 100% functional).',
+      'Digital platform connecting clients with masonry professionals in Gabon.',
     problem:
       'Quickly finding an identifiable masonry professional in Gabon often relies on informal, scattered searches for both homeowners and construction project owners.',
     objective:

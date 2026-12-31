@@ -5,7 +5,7 @@ import { EMAIL_MAILTO, EMAIL_OFFICIAL, FACEBOOK_URL, INSTAGRAM_URL } from './com
  */
 
 export interface SocialLinkConfig {
-  id: 'email' | 'facebook' | 'instagram' | 'linkedin';
+  id: 'email' | 'facebook' | 'instagram';
   label: string;
   handle: string;
   url: string;
@@ -38,14 +38,6 @@ export const SOCIAL_LINKS: SocialLinkConfig[] = [
     pendingLabel: 'Prochainement',
     external: true,
   },
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    handle: '',
-    url: '',
-    pendingLabel: 'À ajouter ultérieurement',
-    external: true,
-  },
 ];
 
 export function getActiveSocialLinks(): SocialLinkConfig[] {
@@ -55,7 +47,7 @@ export function getActiveSocialLinks(): SocialLinkConfig[] {
 export function getActiveSocialProfilesOnly(): SocialLinkConfig[] {
   return SOCIAL_LINKS.filter(
     (item) =>
-      (item.id === 'facebook' || item.id === 'instagram' || item.id === 'linkedin') &&
+      (item.id === 'facebook' || item.id === 'instagram') &&
       item.url.trim().length > 0
   );
 }

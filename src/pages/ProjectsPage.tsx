@@ -130,10 +130,6 @@ export function ProjectsPage() {
                     </Link>
                   </h2>
 
-                  <p className="mt-2 text-xs italic text-[#A7A7A7]/70">
-                    {item.visualNotice}
-                  </p>
-
                   <p className="mt-5 text-sm leading-relaxed text-[#FFFFFF]/90 sm:text-base">
                     {item.shortDescription}
                   </p>
