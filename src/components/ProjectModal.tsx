@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, X } from 'lucide-react';
 import { ProjectItem } from '../data/projects';
+import { localizeProject } from '../data/enContent';
+import { useLanguage } from '../context/LanguageContext';
 import { ProjectMedia } from './ProjectMedia';
 
 interface ProjectModalProps {
@@ -10,6 +12,9 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
+
   useEffect(() => {
     if (!project) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -26,6 +31,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   if (!project) return null;
 
+  const { item, categoryLabel, statusLabel } = localizeProject(project, language);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-6"
@@ -35,100 +42,120 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-sm border border-[#005BFF]/40 bg-[#151515] shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] shadow-[0_0_40px_rgba(0,102,255,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fermer la fiche projet"
-          className="sticky top-4 float-right z-10 mr-4 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-white/20 bg-[#050505]/90 text-[#FFFFFF] transition-colors hover:border-[#00CFFF] hover:text-[#00CFFF]"
+          aria-label={isEn ? 'Close project details' : 'Fermer la fiche projet'}
+          className="sticky top-4 float-right z-10 mr-4 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#1E3A8A] bg-[#030712]/90 text-[#0066FF] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8]"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="clear-both">
-          <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#050505]">
-            <ProjectMedia project={project} containerClassName="h-full w-full" />
+          <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#1E3A8A]/70 bg-[#030712]">
+            <ProjectMedia project={item} containerClassName="h-full w-full" />
           </div>
 
           <div className="p-6 sm:p-10">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A7A7A7]">
-              <span className="font-mono tabular-nums text-[#00CFFF]">{project.index}</span>
+              <span className="font-mono tabular-nums text-[#38BDF8]">{item.index}</span>
               <span aria-hidden="true">·</span>
-              <span>{project.category}</span>
+              <span>{categoryLabel}</span>
               <span aria-hidden="true">·</span>
-              <span>{project.status}</span>
+              <span
+                className={
+                  item.id === 'maconpro-gabon' ? 'font-medium text-[#38BDF8]' : ''
+                }
+              >
+                {statusLabel}
+              </span>
             </div>
 
             <h2
               id="project-modal-title"
               className="mt-3 font-display text-3xl font-semibold text-[#FFFFFF] sm:text-4xl"
             >
-              {project.name}
+              {item.name}
             </h2>
 
-            <p className="mt-2 text-xs italic text-[#A7A7A7]/75">{project.visualNotice}</p>
+            <p className="mt-2 text-xs italic text-[#A7A7A7]/75">{item.visualNotice}</p>
 
             <p className="mt-6 text-base leading-relaxed text-[#FFFFFF]/90">
-              {project.shortDescription}
+              {item.shortDescription}
             </p>
 
-            <div className="mt-8 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
+            <div className="mt-8 grid gap-8 border-t border-[#1E3A8A]/55 pt-8 sm:grid-cols-2">
               <div>
-                <h3 className="text-sm font-semibold text-[#00CFFF]">Besoin</h3>
+                <h3 className="text-sm font-semibold text-[#38BDF8]">
+                  {isEn ? 'Need' : 'Besoin'}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A7A7A7]">
-                  {project.problem}
+                  {item.problem}
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-[#00CFFF]">Objectif</h3>
+                <h3 className="text-sm font-semibold text-[#38BDF8]">
+                  {isEn ? 'Objective' : 'Objectif'}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A7A7A7]">
-                  {project.objective}
+                  {item.objective}
                 </p>
               </div>
             </div>
 
-            <div className="mt-8 border-t border-white/10 pt-8">
-              <h3 className="text-sm font-semibold text-[#00CFFF]">Points réels</h3>
+            <div className="mt-8 border-t border-[#1E3A8A]/55 pt-8">
+              <h3 className="text-sm font-semibold text-[#38BDF8]">
+                {isEn ? 'Key details' : 'Points réels'}
+              </h3>
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#A7A7A7]">
-                {project.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
+                {item.highlights.map((entry) => (
+                  <li key={entry} className="flex items-start gap-3">
                     <span
-                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#00CFFF]"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#0066FF]"
                       aria-hidden="true"
                     />
-                    <span>{item}</span>
+                    <span>{entry}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="mt-8 border-t border-white/10 pt-6">
-              <h3 className="text-xs font-medium text-[#A7A7A7]/80">
-                Technologies utilisées
+            <div className="mt-8 border-t border-[#1E3A8A]/55 pt-6">
+              <h3 className="text-xs font-medium text-[#38BDF8]">
+                {isEn ? 'Technologies used' : 'Technologies utilisées'}
               </h3>
               <p className="mt-2 text-sm text-[#FFFFFF]">
-                {project.technologies.join(' · ')}
+                {item.technologies.join(' · ')}
               </p>
             </div>
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
-                href={project.liveUrl}
+                href={item.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
               >
-                <span>Ouvrir la démo</span>
+                <span>
+                  {item.id === 'maconpro-gabon'
+                    ? isEn
+                      ? 'View preview (in dev)'
+                      : 'Voir l’aperçu (en cours)'
+                    : isEn
+                      ? 'Open demo'
+                      : 'Ouvrir la démo'}
+                </span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
-                to={`/realisations/${project.slug}`}
+                to={`/realisations/${item.slug}`}
                 onClick={onClose}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-[#00CFFF]/45 px-6 py-3 text-sm font-medium text-[#00CFFF] transition-colors hover:bg-[#00CFFF]/10"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-[#1E3A8A] px-6 py-3 text-sm font-medium text-[#38BDF8] transition-colors hover:border-[#0066FF] hover:bg-[#0066FF]/12"
               >
-                Lire l’étude de cas complète
+                {isEn ? 'Read full case study' : 'Lire l’étude de cas complète'}
               </Link>
             </div>
           </div>

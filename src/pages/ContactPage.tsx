@@ -2,17 +2,39 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy, Mail, MessageSquare, Phone } from 'lucide-react';
 import { COMPANY, buildWhatsAppUrl } from '../data/company';
+import { EN_COMPANY } from '../data/enContent';
 import { SOCIAL_LINKS } from '../data/socialLinks';
+import { useLanguage } from '../context/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 const SERVICE_OPTIONS = [
-  'Création de site web',
-  'Application ou solution numérique',
-  'Identité visuelle et design graphique',
-  'Communication digitale',
-  'Pack identité digitale / Affiches',
-  'Catalogue digital',
-  'Autre besoin numérique',
+  { value: 'Création de site web', fr: 'Création de site web', en: 'Website creation' },
+  {
+    value: 'Application ou solution numérique',
+    fr: 'Application ou solution numérique',
+    en: 'Web app or digital solution',
+  },
+  {
+    value: 'Identité visuelle et design graphique',
+    fr: 'Identité visuelle et design graphique',
+    en: 'Visual identity and graphic design',
+  },
+  {
+    value: 'Communication digitale',
+    fr: 'Communication digitale',
+    en: 'Digital communication',
+  },
+  {
+    value: 'Pack identité digitale / Affiches',
+    fr: 'Pack identité digitale / Affiches',
+    en: 'Digital identity pack / Posters',
+  },
+  { value: 'Catalogue digital', fr: 'Catalogue digital', en: 'Digital catalog' },
+  {
+    value: 'Autre besoin numérique',
+    fr: 'Autre besoin numérique',
+    en: 'Other digital need',
+  },
 ];
 
 interface FormValues {
@@ -34,10 +56,16 @@ interface FormErrors {
 }
 
 export function ContactPage() {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
+
   usePageMeta({
-    title: 'Contact & devis — SELAH | Solutions Numériques (Libreville, Gabon)',
-    description:
-      'Contactez SELAH | Solutions Numériques au 074 21 58 62, sur WhatsApp (+241 74 21 58 62) ou par e-mail à selahgabon@gmail.com pour votre projet numérique au Gabon.',
+    title: isEn
+      ? 'Contact & quote — SELAH | Solutions Numériques (Libreville, Gabon)'
+      : 'Contact & devis — SELAH | Solutions Numériques (Libreville, Gabon)',
+    description: isEn
+      ? 'Contact SELAH | Solutions Numériques by phone (074 21 58 62), WhatsApp (+241 74 21 58 62), or email (selahgabon@gmail.com) for your digital project in Gabon.'
+      : 'Contactez SELAH | Solutions Numériques au 074 21 58 62, sur WhatsApp (+241 74 21 58 62) ou par e-mail à selahgabon@gmail.com pour votre projet numérique au Gabon.',
   });
 
   const [searchParams] = useSearchParams();
@@ -47,7 +75,7 @@ export function ContactPage() {
     name: '',
     email: '',
     whatsapp: '',
-    serviceType: SERVICE_OPTIONS.includes(initialServiceParam)
+    serviceType: SERVICE_OPTIONS.some((o) => o.value === initialServiceParam)
       ? initialServiceParam
       : '',
     description: '',
@@ -60,7 +88,10 @@ export function ContactPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (initialServiceParam && SERVICE_OPTIONS.includes(initialServiceParam)) {
+    if (
+      initialServiceParam &&
+      SERVICE_OPTIONS.some((o) => o.value === initialServiceParam)
+    ) {
       setValues((prev) => ({ ...prev, serviceType: initialServiceParam }));
     }
   }, [initialServiceParam]);
@@ -69,60 +100,95 @@ export function ContactPage() {
     const nextErrors: FormErrors = {};
 
     if (!values.name.trim()) {
-      nextErrors.name = 'Veuillez indiquer votre nom ou celui de votre entreprise.';
+      nextErrors.name = isEn
+        ? 'Please enter your name or company name.'
+        : 'Veuillez indiquer votre nom ou celui de votre entreprise.';
     }
 
     if (values.email.trim()) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(values.email.trim())) {
-        nextErrors.email = 'Le format de l’adresse e-mail semble invalide.';
+        nextErrors.email = isEn
+          ? 'The email address format looks invalid.'
+          : 'Le format de l’adresse e-mail semble invalide.';
       }
     }
 
     const digits = values.whatsapp.replace(/\D/g, '');
     if (!values.whatsapp.trim()) {
-      nextErrors.whatsapp = 'Veuillez indiquer votre numéro WhatsApp.';
+      nextErrors.whatsapp = isEn
+        ? 'Please enter your WhatsApp number.'
+        : 'Veuillez indiquer votre numéro WhatsApp.';
     } else if (digits.length < 8) {
-      nextErrors.whatsapp =
-        'Veuillez saisir un numéro WhatsApp valide (au moins 8 chiffres).';
+      nextErrors.whatsapp = isEn
+        ? 'Please enter a valid WhatsApp number (at least 8 digits).'
+        : 'Veuillez saisir un numéro WhatsApp valide (au moins 8 chiffres).';
     }
 
     if (!values.serviceType.trim()) {
-      nextErrors.serviceType = 'Veuillez sélectionner le type de prestation recherchée.';
+      nextErrors.serviceType = isEn
+        ? 'Please select the service you need.'
+        : 'Veuillez sélectionner le type de prestation recherchée.';
     }
 
     if (!values.description.trim() || values.description.trim().length < 15) {
-      nextErrors.description =
-        'Décrivez brièvement votre projet (au moins 15 caractères).';
+      nextErrors.description = isEn
+        ? 'Briefly describe your project (at least 15 characters).'
+        : 'Décrivez brièvement votre projet (au moins 15 caractères).';
     }
 
     return nextErrors;
   };
 
+  const getServiceLabel = (val: string) => {
+    const found = SERVICE_OPTIONS.find((o) => o.value === val);
+    return found ? (isEn ? found.en : found.fr) : val;
+  };
+
   const buildFormattedMessage = (data: FormValues): string => {
-    const lines = [
-      `Bonjour ${COMPANY.fullName},`,
-      '',
-      'Je souhaite obtenir un devis / échanger à propos d’un projet :',
-      `• Nom / Entreprise : ${data.name.trim()}`,
-      `• Numéro WhatsApp : ${data.whatsapp.trim()}`,
-    ];
+    const lines = isEn
+      ? [
+          `Hello ${COMPANY.fullName},`,
+          '',
+          'I would like to request a quote / discuss a project:',
+          `• Name / Company: ${data.name.trim()}`,
+          `• WhatsApp number: ${data.whatsapp.trim()}`,
+        ]
+      : [
+          `Bonjour ${COMPANY.fullName},`,
+          '',
+          'Je souhaite obtenir un devis / échanger à propos d’un projet :',
+          `• Nom / Entreprise : ${data.name.trim()}`,
+          `• Numéro WhatsApp : ${data.whatsapp.trim()}`,
+        ];
 
     if (data.email.trim()) {
-      lines.push(`• E-mail : ${data.email.trim()}`);
+      lines.push(`• ${isEn ? 'Email' : 'E-mail'} : ${data.email.trim()}`);
     }
 
-    lines.push(`• Prestation recherchée : ${data.serviceType}`);
+    lines.push(
+      `• ${isEn ? 'Service requested' : 'Prestation recherchée'} : ${getServiceLabel(
+        data.serviceType
+      )}`
+    );
 
     if (data.budget.trim()) {
-      lines.push(`• Budget approximatif : ${data.budget.trim()}`);
+      lines.push(
+        `• ${isEn ? 'Approximate budget' : 'Budget approximatif'} : ${data.budget.trim()}`
+      );
     }
 
     if (data.timeline.trim()) {
-      lines.push(`• Délai souhaité : ${data.timeline.trim()}`);
+      lines.push(
+        `• ${isEn ? 'Preferred timeline' : 'Délai souhaité'} : ${data.timeline.trim()}`
+      );
     }
 
-    lines.push('', 'Description du projet :', data.description.trim());
+    lines.push(
+      '',
+      isEn ? 'Project description:' : 'Description du projet :',
+      data.description.trim()
+    );
 
     return lines.join('\n');
   };
@@ -156,47 +222,54 @@ export function ContactPage() {
     ? buildWhatsAppUrl(preparedMessage) || COMPANY.whatsappUrl
     : null;
   const directWhatsAppUrl =
-    buildWhatsAppUrl(COMPANY.defaultWhatsAppGreeting) || COMPANY.whatsappUrl;
+    buildWhatsAppUrl(
+      isEn ? EN_COMPANY.defaultWhatsAppGreeting : COMPANY.defaultWhatsAppGreeting
+    ) || COMPANY.whatsappUrl;
 
   return (
     <>
-      <section className="border-b border-white/10 bg-[#050505] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <p className="text-xs font-semibold tracking-[0.22em] text-[#00CFFF]">
-            Contact &amp; devis
+      <section className="relative overflow-hidden border-b border-[#1E3A8A]/60 bg-gradient-to-br from-[#030712] via-[#06132E] to-[#0A1F44] py-16 lg:py-24">
+        <div
+          className="pointer-events-none absolute -top-24 left-1/4 h-[360px] w-[500px] rounded-full bg-[#0066FF]/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8">
+          <p className="text-xs font-semibold tracking-[0.22em] text-[#38BDF8]">
+            {isEn ? 'Contact & quote' : 'Contact & devis'}
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.2rem,4vw,3.5rem)] font-semibold leading-[1.1] text-[#FFFFFF]">
-            Parlons de votre projet.
+            {isEn ? 'Let’s talk about your project.' : 'Parlons de votre projet.'}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A7A7A7]">
-            Joignez directement {COMPANY.fullName} au{' '}
+            {isEn ? `Reach ${COMPANY.fullName} directly at ` : `Joignez directement ${COMPANY.fullName} au `}
             <a
               href={`tel:${COMPANY.phoneE164}`}
-              className="font-mono tabular-nums text-[#FFFFFF] underline decoration-[#00CFFF]/50 underline-offset-4 hover:text-[#00CFFF]"
+              className="font-mono tabular-nums text-[#38BDF8] underline decoration-[#38BDF8]/50 underline-offset-4 hover:text-[#FFFFFF]"
             >
               {COMPANY.phoneDisplay}
             </a>
-            , par e-mail à{' '}
+            {isEn ? ', by email at ' : ', par e-mail à '}
             <a
               href={COMPANY.emailMailto}
-              className="text-[#FFFFFF] underline decoration-[#00CFFF]/50 underline-offset-4 hover:text-[#00CFFF]"
+              className="text-[#38BDF8] underline decoration-[#38BDF8]/50 underline-offset-4 hover:text-[#FFFFFF]"
             >
               {COMPANY.email}
-            </a>{' '}
-            ou préparez votre message WhatsApp structuré ci-dessous.
+            </a>
+            {isEn
+              ? ', or prepare your structured WhatsApp message below.'
+              : ' ou préparez votre message WhatsApp structuré ci-dessous.'}
           </p>
         </div>
       </section>
 
-      <section className="bg-[#0C0C0C] py-16 lg:py-24">
+      <section className="bg-[#060B18] py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-            {/* Formulaire */}
             <div className="lg:col-span-7">
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="space-y-6 rounded-sm border border-white/10 bg-[#151515] p-6 sm:p-10"
+                className="space-y-6 rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] p-6 sm:p-10"
               >
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div>
@@ -204,7 +277,8 @@ export function ContactPage() {
                       htmlFor="contact-name"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Nom ou entreprise <span className="text-[#00CFFF]">*</span>
+                      {isEn ? 'Name or company' : 'Nom ou entreprise'}{' '}
+                      <span className="text-[#38BDF8]">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -214,11 +288,13 @@ export function ContactPage() {
                         setValues({ ...values, name: e.target.value });
                         if (errors.name) setErrors({ ...errors, name: undefined });
                       }}
-                      placeholder="Ex. Nom complet ou enseigne"
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                      placeholder={
+                        isEn ? 'Full name or business' : 'Ex. Nom complet ou enseigne'
+                      }
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                     />
                     {errors.name && (
-                      <p className="mt-1.5 text-xs text-[#00CFFF]">{errors.name}</p>
+                      <p className="mt-1.5 text-xs text-[#38BDF8]">{errors.name}</p>
                     )}
                   </div>
 
@@ -227,7 +303,8 @@ export function ContactPage() {
                       htmlFor="contact-whatsapp"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Numéro WhatsApp <span className="text-[#00CFFF]">*</span>
+                      {isEn ? 'WhatsApp number' : 'Numéro WhatsApp'}{' '}
+                      <span className="text-[#38BDF8]">*</span>
                     </label>
                     <input
                       id="contact-whatsapp"
@@ -239,10 +316,10 @@ export function ContactPage() {
                           setErrors({ ...errors, whatsapp: undefined });
                       }}
                       placeholder="Ex. +241 ..."
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                     />
                     {errors.whatsapp && (
-                      <p className="mt-1.5 text-xs text-[#00CFFF]">{errors.whatsapp}</p>
+                      <p className="mt-1.5 text-xs text-[#38BDF8]">{errors.whatsapp}</p>
                     )}
                   </div>
                 </div>
@@ -253,9 +330,9 @@ export function ContactPage() {
                       htmlFor="contact-email"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Adresse e-mail{' '}
+                      {isEn ? 'Email address' : 'Adresse e-mail'}{' '}
                       <span className="text-xs font-normal text-[#A7A7A7]">
-                        (facultative)
+                        {isEn ? '(optional)' : '(facultative)'}
                       </span>
                     </label>
                     <input
@@ -266,11 +343,11 @@ export function ContactPage() {
                         setValues({ ...values, email: e.target.value });
                         if (errors.email) setErrors({ ...errors, email: undefined });
                       }}
-                      placeholder="vous@exemple.com"
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                      placeholder={isEn ? 'you@example.com' : 'vous@exemple.com'}
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                     />
                     {errors.email && (
-                      <p className="mt-1.5 text-xs text-[#00CFFF]">{errors.email}</p>
+                      <p className="mt-1.5 text-xs text-[#38BDF8]">{errors.email}</p>
                     )}
                   </div>
 
@@ -279,7 +356,8 @@ export function ContactPage() {
                       htmlFor="contact-service"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Type de prestation <span className="text-[#00CFFF]">*</span>
+                      {isEn ? 'Service requested' : 'Type de prestation'}{' '}
+                      <span className="text-[#38BDF8]">*</span>
                     </label>
                     <select
                       id="contact-service"
@@ -289,17 +367,19 @@ export function ContactPage() {
                         if (errors.serviceType)
                           setErrors({ ...errors, serviceType: undefined });
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] focus:border-[#00CFFF] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] focus:border-[#38BDF8] focus:outline-none"
                     >
-                      <option value="">Sélectionner une prestation</option>
+                      <option value="">
+                        {isEn ? 'Select a service' : 'Sélectionner une prestation'}
+                      </option>
                       {SERVICE_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
+                        <option key={option.value} value={option.value}>
+                          {isEn ? option.en : option.fr}
                         </option>
                       ))}
                     </select>
                     {errors.serviceType && (
-                      <p className="mt-1.5 text-xs text-[#00CFFF]">
+                      <p className="mt-1.5 text-xs text-[#38BDF8]">
                         {errors.serviceType}
                       </p>
                     )}
@@ -311,7 +391,8 @@ export function ContactPage() {
                     htmlFor="contact-description"
                     className="block text-sm font-medium text-[#FFFFFF]"
                   >
-                    Description du projet <span className="text-[#00CFFF]">*</span>
+                    {isEn ? 'Project description' : 'Description du projet'}{' '}
+                    <span className="text-[#38BDF8]">*</span>
                   </label>
                   <textarea
                     id="contact-description"
@@ -322,11 +403,15 @@ export function ContactPage() {
                       if (errors.description)
                         setErrors({ ...errors, description: undefined });
                     }}
-                    placeholder="Expliquez brièvement votre activité, vos objectifs et les fonctionnalités ou supports souhaités."
-                    className="mt-2 w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-3 text-sm leading-relaxed text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                    placeholder={
+                      isEn
+                        ? 'Briefly share your business, goals, and the features or visuals you need.'
+                        : 'Expliquez brièvement votre activité, vos objectifs et les fonctionnalités ou supports souhaités.'
+                    }
+                    className="mt-2 w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-3 text-sm leading-relaxed text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                   />
                   {errors.description && (
-                    <p className="mt-1.5 text-xs text-[#00CFFF]">
+                    <p className="mt-1.5 text-xs text-[#38BDF8]">
                       {errors.description}
                     </p>
                   )}
@@ -338,9 +423,9 @@ export function ContactPage() {
                       htmlFor="contact-budget"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Budget approximatif{' '}
+                      {isEn ? 'Approximate budget' : 'Budget approximatif'}{' '}
                       <span className="text-xs font-normal text-[#A7A7A7]">
-                        (facultatif)
+                        {isEn ? '(optional)' : '(facultatif)'}
                       </span>
                     </label>
                     <input
@@ -350,8 +435,8 @@ export function ContactPage() {
                       onChange={(e) =>
                         setValues({ ...values, budget: e.target.value })
                       }
-                      placeholder="Ex. 50 000 FCFA"
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                      placeholder={isEn ? 'e.g. 50,000 FCFA' : 'Ex. 50 000 FCFA'}
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                     />
                   </div>
 
@@ -360,9 +445,9 @@ export function ContactPage() {
                       htmlFor="contact-timeline"
                       className="block text-sm font-medium text-[#FFFFFF]"
                     >
-                      Délai souhaité{' '}
+                      {isEn ? 'Preferred timeline' : 'Délai souhaité'}{' '}
                       <span className="text-xs font-normal text-[#A7A7A7]">
-                        (facultatif)
+                        {isEn ? '(optional)' : '(facultatif)'}
                       </span>
                     </label>
                     <input
@@ -372,8 +457,8 @@ export function ContactPage() {
                       onChange={(e) =>
                         setValues({ ...values, timeline: e.target.value })
                       }
-                      placeholder="Ex. 2 à 4 semaines"
-                      className="mt-2 min-h-[46px] w-full rounded-sm border border-white/15 bg-[#050505] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#00CFFF] focus:outline-none"
+                      placeholder={isEn ? 'e.g. 2 to 4 weeks' : 'Ex. 2 à 4 semaines'}
+                      className="mt-2 min-h-[46px] w-full rounded-sm border border-[#1E3A8A] bg-[#030712] px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#A7A7A7]/50 focus:border-[#38BDF8] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -381,10 +466,14 @@ export function ContactPage() {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-7 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF] sm:w-auto"
+                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-7 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF] sm:w-auto"
                   >
                     <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                    <span>Préparer mon message WhatsApp</span>
+                    <span>
+                      {isEn
+                        ? 'Prepare my WhatsApp message'
+                        : 'Préparer mon message WhatsApp'}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -393,19 +482,23 @@ export function ContactPage() {
                 <div
                   role="region"
                   aria-live="polite"
-                  aria-label="Message WhatsApp préparé"
-                  className="mt-8 rounded-sm border border-[#005BFF]/50 bg-[#151515] p-6 sm:p-8"
+                  aria-label={
+                    isEn ? 'Prepared WhatsApp message' : 'Message WhatsApp préparé'
+                  }
+                  className="mt-8 rounded-sm border border-[#0066FF] bg-[#0A0F1E] p-6 shadow-[0_0_24px_rgba(0,102,255,0.18)] sm:p-8"
                 >
-                  <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                    Message prêt à envoyer sur WhatsApp
+                  <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                    {isEn
+                      ? 'Message ready to send on WhatsApp'
+                      : 'Message prêt à envoyer sur WhatsApp'}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#A7A7A7]">
-                    Votre demande n’a pas encore été envoyée. Cliquez sur le bouton
-                    ci-dessous pour ouvrir la discussion officielle ({COMPANY.phoneDisplay})
-                    avec ce message prérempli, puis appuyez sur Envoyer dans WhatsApp.
+                    {isEn
+                      ? `Your inquiry has not been sent yet. Click below to open our official WhatsApp chat (${COMPANY.phoneDisplay}) with this message prefilled, then press Send in WhatsApp.`
+                      : `Votre demande n’a pas encore été envoyée. Cliquez sur le bouton ci-dessous pour ouvrir la discussion officielle (${COMPANY.phoneDisplay}) avec ce message prérempli, puis appuyez sur Envoyer dans WhatsApp.`}
                   </p>
 
-                  <pre className="mt-5 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-sm border border-white/10 bg-[#050505] p-4 font-sans text-sm leading-relaxed text-[#FFFFFF]/90">
+                  <pre className="mt-5 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-sm border border-[#1E3A8A] bg-[#030712] p-4 font-sans text-sm leading-relaxed text-[#FFFFFF]/90">
                     {preparedMessage}
                   </pre>
 
@@ -414,26 +507,30 @@ export function ContactPage() {
                       href={generatedWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
                     >
-                      <span>Ouvrir WhatsApp pour envoyer</span>
+                      <span>
+                        {isEn
+                          ? 'Open WhatsApp to send'
+                          : 'Ouvrir WhatsApp pour envoyer'}
+                      </span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
 
                     <button
                       type="button"
                       onClick={handleCopyMessage}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/20 px-6 py-3 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-[#00CFFF] hover:text-[#00CFFF]"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] bg-[#030712] px-6 py-3 text-sm font-medium text-[#38BDF8] transition-colors hover:border-[#0066FF] hover:text-[#FFFFFF]"
                     >
                       {copied ? (
                         <>
-                          <Check className="h-4 w-4 text-[#00CFFF]" aria-hidden="true" />
-                          <span>Message copié</span>
+                          <Check className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
+                          <span>{isEn ? 'Message copied' : 'Message copié'}</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-4 w-4" aria-hidden="true" />
-                          <span>Copier le message</span>
+                          <Copy className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
+                          <span>{isEn ? 'Copy message' : 'Copier le message'}</span>
                         </>
                       )}
                     </button>
@@ -442,84 +539,91 @@ export function ContactPage() {
               )}
             </div>
 
-            {/* Coordonnées officielles */}
             <aside className="space-y-10 lg:col-span-5">
-              <div className="rounded-sm border border-white/10 bg-[#151515] p-7 sm:p-9">
-                <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                  Coordonnées officielles
+              <div className="rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] p-7 sm:p-9">
+                <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                  {isEn ? 'Official contact details' : 'Coordonnées officielles'}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#A7A7A7]">
-                  {COMPANY.availabilityNote}
+                  {isEn ? EN_COMPANY.availabilityNote : COMPANY.availabilityNote}
                 </p>
 
-                <div className="mt-8 divide-y divide-white/10 border-t border-white/10">
+                <div className="mt-8 divide-y divide-[#1E3A8A]/60 border-t border-[#1E3A8A]/60">
                   <div className="py-4">
-                    <p className="text-xs font-semibold text-[#00CFFF]">
-                      Téléphone professionnel
+                    <p className="text-xs font-semibold text-[#38BDF8]">
+                      {isEn ? 'Business phone' : 'Téléphone professionnel'}
                     </p>
                     <a
                       href={`tel:${COMPANY.phoneE164}`}
-                      className="mt-1 inline-flex items-center gap-2 font-mono text-sm tabular-nums text-[#FFFFFF] transition-colors hover:text-[#00CFFF]"
+                      className="mt-1 inline-flex items-center gap-2 font-mono text-sm tabular-nums text-[#FFFFFF] transition-colors hover:text-[#38BDF8]"
                     >
-                      <Phone className="h-4 w-4 text-[#00CFFF]" aria-hidden="true" />
+                      <Phone className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
                       <span>{COMPANY.phoneDisplay}</span>
                     </a>
                   </div>
 
                   <div className="py-4">
-                    <p className="text-xs font-semibold text-[#00CFFF]">
-                      WhatsApp officiel
+                    <p className="text-xs font-semibold text-[#38BDF8]">
+                      {isEn ? 'Official WhatsApp' : 'WhatsApp officiel'}
                     </p>
                     <a
                       href={directWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#FFFFFF] transition-colors hover:text-[#00CFFF]"
+                      className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
                     >
-                      <span>Écrire sur WhatsApp ({COMPANY.phoneE164})</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {isEn
+                          ? `Message on WhatsApp (${COMPANY.phoneE164})`
+                          : `Écrire sur WhatsApp (${COMPANY.phoneE164})`}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
                     </a>
                   </div>
 
                   <div className="py-4">
-                    <p className="text-xs font-semibold text-[#00CFFF]">
-                      Zone d’activité
+                    <p className="text-xs font-semibold text-[#38BDF8]">
+                      {isEn ? 'Service area' : 'Zone d’activité'}
                     </p>
-                    <p className="mt-1 text-sm text-[#FFFFFF]">{COMPANY.zone}</p>
+                    <p className="mt-1 text-sm text-[#FFFFFF]">
+                      {isEn ? EN_COMPANY.zone : COMPANY.zone}
+                    </p>
                   </div>
 
                   {SOCIAL_LINKS.map((item) => {
                     const hasUrl = item.url.trim().length > 0;
                     const isEmail = item.id === 'email';
+                    const label =
+                      isEn && item.id === 'email' ? 'Business email' : item.label;
                     return (
                       <div key={item.id} className="py-4">
-                        <p className="text-xs font-semibold text-[#00CFFF]">
-                          {item.label}
+                        <p className="text-xs font-semibold text-[#38BDF8]">
+                          {label}
                         </p>
                         {hasUrl ? (
                           <a
                             href={item.url}
                             target={item.external ? '_blank' : undefined}
                             rel={item.external ? 'noopener noreferrer' : undefined}
-                            className="mt-1 inline-flex items-center gap-1.5 break-all text-sm text-[#FFFFFF] transition-colors hover:text-[#00CFFF]"
+                            className="mt-1 inline-flex items-center gap-1.5 break-all text-sm text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
                           >
                             {isEmail && (
                               <Mail
-                                className="h-4 w-4 shrink-0 text-[#00CFFF]"
+                                className="h-4 w-4 shrink-0 text-[#0066FF]"
                                 aria-hidden="true"
                               />
                             )}
-                            <span>{item.handle || item.label}</span>
+                            <span>{item.handle || label}</span>
                             {item.external && (
                               <ArrowUpRight
-                                className="h-4 w-4 shrink-0"
+                                className="h-4 w-4 shrink-0 text-[#0066FF]"
                                 aria-hidden="true"
                               />
                             )}
                           </a>
                         ) : (
                           <p className="mt-1 text-sm text-[#A7A7A7]/70">
-                            {item.pendingLabel}
+                            {isEn ? 'To be added later' : item.pendingLabel}
                           </p>
                         )}
                       </div>

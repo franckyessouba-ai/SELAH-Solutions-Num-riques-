@@ -5,6 +5,14 @@ import { COMPANY, WHY_SELAH, buildWhatsAppUrl } from '../data/company';
 import { SERVICE_CATEGORIES } from '../data/services';
 import { PROJECTS, ProjectItem } from '../data/projects';
 import { FAQ_ITEMS } from '../data/faq';
+import {
+  EN_COMPANY,
+  EN_FAQ_ITEMS,
+  EN_SERVICE_CATEGORIES,
+  EN_WHY_SELAH,
+  localizeProject,
+} from '../data/enContent';
+import { useLanguage } from '../context/LanguageContext';
 import { ProjectMedia } from '../components/ProjectMedia';
 import { ProjectModal } from '../components/ProjectModal';
 import { FaqAccordion } from '../components/FaqAccordion';
@@ -12,20 +20,36 @@ import { StructuredData } from '../components/StructuredData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export function HomePage() {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
+
   usePageMeta({
-    title: 'SELAH | Solutions Numériques — Agence numérique à Libreville, Gabon',
-    description:
-      'Agence numérique à Libreville (Gabon) : création de sites web, applications web, identité visuelle et communication digitale pour entrepreneurs, commerces et PME.',
+    title: isEn
+      ? 'SELAH | Solutions Numériques — Digital agency in Libreville, Gabon'
+      : 'SELAH | Solutions Numériques — Agence numérique à Libreville, Gabon',
+    description: isEn
+      ? 'Digital agency in Libreville, Gabon: websites, web applications, visual identity, and digital communication for entrepreneurs, shops, and SMEs.'
+      : 'Agence numérique à Libreville (Gabon) : création de sites web, applications web, identité visuelle et communication digitale pour entrepreneurs, commerces et PME.',
   });
 
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const whatsappUrl =
-    buildWhatsAppUrl(COMPANY.defaultWhatsAppGreeting) || COMPANY.whatsappUrl;
+  const greeting = isEn
+    ? EN_COMPANY.defaultWhatsAppGreeting
+    : COMPANY.defaultWhatsAppGreeting;
+  const whatsappUrl = buildWhatsAppUrl(greeting) || COMPANY.whatsappUrl;
 
-  const featuredProject = PROJECTS[0];
-  const coreGridProjects = PROJECTS.slice(1, 4);
-  const evolvingProjects = PROJECTS.slice(4);
-  const homeFaqPreview = FAQ_ITEMS.slice(0, 5);
+  const services = isEn ? EN_SERVICE_CATEGORIES : SERVICE_CATEGORIES;
+  const whyItems = isEn ? EN_WHY_SELAH : WHY_SELAH;
+  const faqList = isEn ? EN_FAQ_ITEMS : FAQ_ITEMS;
+
+  const featuredLocalized = localizeProject(PROJECTS[0], language);
+  const coreGridProjects = PROJECTS.slice(1, 4).map((p) =>
+    localizeProject(p, language)
+  );
+  const evolvingProjects = PROJECTS.slice(4).map((p) =>
+    localizeProject(p, language)
+  );
+  const homeFaqPreview = faqList.slice(0, 5);
 
   const faqPreviewSchema = {
     '@context': 'https://schema.org',
@@ -45,28 +69,34 @@ export function HomePage() {
       <StructuredData id="home-faq" data={faqPreviewSchema} />
 
       {/* SECTION HERO */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#050505]">
-        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 lg:py-20">
+      <section className="relative overflow-hidden border-b border-[#1E3A8A]/60 bg-gradient-to-br from-[#030712] via-[#06132E] to-[#0A1F44]">
+        <div
+          className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 -translate-x-1/2 rounded-full bg-[#0066FF]/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-[1280px] px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid items-stretch gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-center lg:col-span-6 lg:pr-6">
-              <p className="text-xs font-semibold tracking-[0.22em] text-[#00CFFF]">
+              <p className="text-xs font-semibold tracking-[0.22em] text-[#38BDF8]">
                 {COMPANY.fullName.toUpperCase()}
               </p>
 
               <h1 className="mt-5 font-display text-[clamp(2.35rem,4.4vw,3.9rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-[#FFFFFF]">
-                {COMPANY.heroTitle}
+                {isEn ? EN_COMPANY.heroTitle : COMPANY.heroTitle}
               </h1>
 
               <p className="mt-6 max-w-xl text-base leading-[1.7] text-[#A7A7A7] sm:text-lg">
-                {COMPANY.heroDescription}
+                {isEn ? EN_COMPANY.heroDescription : COMPANY.heroDescription}
               </p>
 
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                 <Link
                   to="/services"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] whitespace-nowrap transition-colors hover:bg-[#1A6EFF]"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] whitespace-nowrap transition-colors hover:bg-[#1A75FF]"
                 >
-                  <span>Découvrir nos services</span>
+                  <span>
+                    {isEn ? 'Explore our services' : 'Découvrir nos services'}
+                  </span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
@@ -74,43 +104,44 @@ export function HomePage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/20 px-6 py-3 text-sm font-medium text-[#FFFFFF] whitespace-nowrap transition-colors hover:border-[#00CFFF] hover:text-[#00CFFF]"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] bg-[#0A0F1E]/70 px-6 py-3 text-sm font-medium text-[#FFFFFF] whitespace-nowrap transition-colors hover:border-[#0066FF] hover:text-[#38BDF8]"
                 >
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                  <span>Discuter sur WhatsApp</span>
+                  <MessageSquare className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
+                  <span>
+                    {isEn ? 'Chat on WhatsApp' : 'Discuter sur WhatsApp'}
+                  </span>
                 </a>
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-white/10 pt-5 text-xs text-[#A7A7A7]">
-                <span>{COMPANY.slogan}</span>
-                <span className="text-[#00CFFF]" aria-hidden="true">·</span>
-                <span>{COMPANY.city}, {COMPANY.country}</span>
-                <span className="text-[#00CFFF]" aria-hidden="true">·</span>
+              <div className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#1E3A8A]/50 pt-5 text-xs text-[#A7A7A7]">
+                <span>{isEn ? EN_COMPANY.slogan : COMPANY.slogan}</span>
+                <span className="text-[#38BDF8]" aria-hidden="true">·</span>
+                <span>
+                  {COMPANY.city}, {COMPANY.country}
+                </span>
+                <span className="text-[#38BDF8]" aria-hidden="true">·</span>
                 <a
                   href={`tel:${COMPANY.phoneE164}`}
-                  className="font-mono tabular-nums text-[#FFFFFF] transition-colors hover:text-[#00CFFF]"
+                  className="font-mono tabular-nums text-[#FFFFFF] transition-colors hover:text-[#38BDF8]"
                 >
                   {COMPANY.phoneDisplay}
                 </a>
               </div>
             </div>
 
-            {/* Panneau visuel de marque centré sur le logo officiel */}
             <div className="lg:col-span-6">
-              <div className="relative flex h-full min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-sm border border-white/12 bg-[#050505] p-8 sm:p-12 lg:min-h-[460px]">
-                {/* Grille architecturale ultra-discrète */}
+              <div className="relative flex h-full min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#030712] p-8 shadow-[0_0_40px_rgba(0,102,255,0.12)] sm:p-12 lg:min-h-[460px]">
                 <div
                   className="pointer-events-none absolute inset-0 opacity-[0.06]"
                   style={{
                     backgroundImage:
-                      'linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px)',
+                      'linear-gradient(to right, #38BDF8 1px, transparent 1px), linear-gradient(to bottom, #38BDF8 1px, transparent 1px)',
                     backgroundSize: '48px 48px',
                   }}
                   aria-hidden="true"
                 />
-                {/* Halo bleu électrique discret derrière le logo */}
                 <div
-                  className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#005BFF]/18 blur-3xl sm:h-80 sm:w-80"
+                  className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#0066FF]/20 blur-3xl sm:h-80 sm:w-80"
                   aria-hidden="true"
                 />
 
@@ -122,11 +153,13 @@ export function HomePage() {
                 />
 
                 <p className="relative z-10 mt-6 text-center text-xs font-medium tracking-[0.26em] text-[#A7A7A7]">
-                  SOLUTIONS NUMÉRIQUES · LIBREVILLE
+                  {isEn
+                    ? 'DIGITAL SOLUTIONS · LIBREVILLE'
+                    : 'SOLUTIONS NUMÉRIQUES · LIBREVILLE'}
                 </p>
 
                 <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#005BFF] via-[#00CFFF] to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0066FF] via-[#38BDF8] to-transparent"
                   aria-hidden="true"
                 />
               </div>
@@ -136,38 +169,44 @@ export function HomePage() {
       </section>
 
       {/* SECTION SERVICES */}
-      <section className="border-b border-white/10 bg-[#0C0C0C] py-20 lg:py-28">
+      <section className="border-b border-[#1E3A8A]/50 bg-[#060B18] py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 pb-12 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-[#00CFFF]">
-                Domaines d’intervention
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#38BDF8]">
+                {isEn ? 'Areas of expertise' : 'Domaines d’intervention'}
               </p>
-              <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold leading-tight text-[#FFFFFF]">
-                Des services pensés pour bâtir une présence solide.
+              <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold leading-tight text-[#38BDF8]">
+                {isEn
+                  ? 'Services built to grow a strong online presence.'
+                  : 'Des services pensés pour bâtir une présence solide.'}
               </h2>
             </div>
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#00CFFF] underline decoration-[#00CFFF]/40 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#38BDF8] underline decoration-[#38BDF8]/45 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
             >
-              <span>Voir le détail et les tarifs indicatifs</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {isEn
+                  ? 'See details and indicative pricing'
+                  : 'Voir le détail et les tarifs indicatifs'}
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="divide-y divide-white/10 border-y border-white/10">
-            {SERVICE_CATEGORIES.map((service) => (
+          <div className="space-y-3">
+            {services.map((service) => (
               <Link
                 key={service.id}
                 to={`/services#${service.id}`}
-                className="group grid gap-4 py-8 transition-colors hover:bg-[#151515]/70 md:grid-cols-12 md:items-center md:gap-8 md:px-4"
+                className="group selah-card-interactive grid gap-4 rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] px-5 py-7 hover:border-[#0066FF] md:grid-cols-12 md:items-center md:gap-8 md:px-7"
               >
                 <div className="flex items-baseline gap-5 md:col-span-5">
-                  <span className="font-mono text-sm tabular-nums text-[#00CFFF]">
+                  <span className="font-mono text-sm font-medium tabular-nums text-[#38BDF8]">
                     {service.index}
                   </span>
-                  <h3 className="font-display text-2xl font-medium text-[#FFFFFF] transition-colors group-hover:text-[#00CFFF] sm:text-[1.7rem]">
+                  <h3 className="font-display text-2xl font-medium text-[#FFFFFF] transition-colors group-hover:text-[#38BDF8] sm:text-[1.7rem]">
                     {service.title}
                   </h3>
                 </div>
@@ -177,10 +216,12 @@ export function HomePage() {
                 </p>
 
                 <div className="flex items-center md:col-span-1 md:justify-end">
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#FFFFFF]/80 transition-colors group-hover:text-[#00CFFF]">
-                    <span className="md:hidden">Découvrir</span>
+                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#38BDF8] transition-colors group-hover:text-[#FFFFFF]">
+                    <span className="md:hidden">
+                      {isEn ? 'Explore' : 'Découvrir'}
+                    </span>
                     <ArrowRight
-                      className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
+                      className="h-5 w-5 text-[#0066FF] transition-transform duration-200 group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </span>
@@ -191,32 +232,34 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION RÉALISATIONS (6 projets) */}
-      <section className="border-b border-white/10 bg-[#050505] py-20 lg:py-28">
+      {/* SECTION RÉALISATIONS */}
+      <section className="border-b border-[#1E3A8A]/50 bg-[#030712] py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 pb-12 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-[#00CFFF]">
-                Portfolio · 6 projets
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#38BDF8]">
+                {isEn ? 'Portfolio · 6 projects' : 'Portfolio · 6 projets'}
               </p>
-              <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold leading-tight text-[#FFFFFF]">
-                Réalisations &amp; études de cas
+              <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold leading-tight text-[#38BDF8]">
+                {isEn ? 'Projects & case studies' : 'Réalisations & études de cas'}
               </h2>
             </div>
             <Link
               to="/realisations"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#FFFFFF] underline decoration-[#005BFF] underline-offset-4 transition-colors hover:text-[#00CFFF]"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#38BDF8] underline decoration-[#38BDF8]/45 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
             >
-              <span>Explorer tout le portfolio</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {isEn ? 'Browse full portfolio' : 'Explorer tout le portfolio'}
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
             </Link>
           </div>
 
-          {/* 01 : Projet vedette MaçonPro Gabon */}
-          <article className="group selah-card-interactive grid overflow-hidden rounded-sm border border-white/10 bg-[#151515] hover:border-[#005BFF]/65 lg:grid-cols-12">
+          {/* 01 : MaçonPro Gabon */}
+          <article className="group selah-card-interactive grid overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] hover:border-[#0066FF] lg:grid-cols-12">
             <div className="lg:col-span-7">
               <ProjectMedia
-                project={featuredProject}
+                project={featuredLocalized.item}
                 containerClassName="aspect-[4/3] w-full lg:aspect-auto lg:h-full lg:min-h-[380px]"
               />
             </div>
@@ -224,52 +267,54 @@ export function HomePage() {
             <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-5">
               <div>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#A7A7A7]">
-                  <span className="font-mono tabular-nums text-[#00CFFF]">
-                    {featuredProject.index}
+                  <span className="font-mono tabular-nums text-[#38BDF8]">
+                    {featuredLocalized.item.index}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>{featuredProject.category}</span>
+                  <span>{featuredLocalized.categoryLabel}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{featuredProject.status}</span>
+                  <span className="font-medium text-[#38BDF8]">
+                    {featuredLocalized.statusLabel}
+                  </span>
                 </div>
 
                 <h3 className="mt-4 font-display text-3xl font-semibold text-[#FFFFFF]">
-                  {featuredProject.name}
+                  {featuredLocalized.item.name}
                 </h3>
 
                 <p className="mt-4 text-sm leading-relaxed text-[#A7A7A7] sm:text-base">
-                  {featuredProject.shortDescription}
+                  {featuredLocalized.item.shortDescription}
                 </p>
 
                 <p className="mt-5 text-xs text-[#A7A7A7]/85">
-                  {featuredProject.technologies.join(' · ')}
+                  {featuredLocalized.item.technologies.join(' · ')}
                 </p>
 
                 <p className="mt-2 text-xs italic text-[#A7A7A7]/65">
-                  {featuredProject.visualNotice}
+                  {featuredLocalized.item.visualNotice}
                 </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
+              <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#1E3A8A]/55 pt-6">
                 <Link
-                  to={`/realisations/${featuredProject.slug}`}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#005BFF] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+                  to={`/realisations/${featuredLocalized.item.slug}`}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#0066FF] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
                 >
-                  Étude de cas
+                  {isEn ? 'Case study' : 'Étude de cas'}
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setSelectedProject(featuredProject)}
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#FFFFFF] transition-colors hover:text-[#00CFFF]"
+                  onClick={() => setSelectedProject(PROJECTS[0])}
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
                 >
-                  Aperçu rapide
+                  {isEn ? 'Quick view' : 'Aperçu rapide'}
                 </button>
                 <a
-                  href={featuredProject.liveUrl}
+                  href={featuredLocalized.item.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Ouvrir ${featuredProject.name}`}
-                  className="ml-auto inline-flex h-10 w-10 items-center justify-center text-[#A7A7A7] transition-colors hover:text-[#00CFFF]"
+                  aria-label={`${isEn ? 'Open' : 'Ouvrir'} ${featuredLocalized.item.name}`}
+                  className="ml-auto inline-flex h-10 w-10 items-center justify-center text-[#0066FF] transition-colors hover:text-[#38BDF8]"
                 >
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -277,52 +322,52 @@ export function HomePage() {
             </div>
           </article>
 
-          {/* 02-04 : Grille 3 colonnes */}
+          {/* 02-04 */}
           <div className="mt-8 grid gap-8 md:grid-cols-3">
-            {coreGridProjects.map((project) => (
+            {coreGridProjects.map(({ item, categoryLabel }) => (
               <article
-                key={project.id}
-                className="group selah-card-interactive flex flex-col overflow-hidden rounded-sm border border-white/10 bg-[#151515] hover:border-[#005BFF]/65"
+                key={item.id}
+                className="group selah-card-interactive flex flex-col overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] hover:border-[#0066FF]"
               >
                 <ProjectMedia
-                  project={project}
-                  containerClassName="aspect-[4/3] w-full border-b border-white/10"
+                  project={item}
+                  containerClassName="aspect-[4/3] w-full border-b border-[#1E3A8A]/55"
                 />
 
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-center gap-2 text-xs text-[#A7A7A7]">
-                    <span className="font-mono tabular-nums text-[#00CFFF]">
-                      {project.index}
+                    <span className="font-mono tabular-nums text-[#38BDF8]">
+                      {item.index}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{project.category}</span>
+                    <span>{categoryLabel}</span>
                   </div>
 
                   <h3 className="mt-3 font-display text-2xl font-semibold text-[#FFFFFF]">
-                    {project.name}
+                    {item.name}
                   </h3>
 
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-[#A7A7A7]">
-                    {project.shortDescription}
+                    {item.shortDescription}
                   </p>
 
                   <p className="mt-4 text-xs text-[#A7A7A7]/85">
-                    {project.technologies.join(' · ')}
+                    {item.technologies.join(' · ')}
                   </p>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                  <div className="mt-6 flex items-center justify-between border-t border-[#1E3A8A]/55 pt-4">
                     <Link
-                      to={`/realisations/${project.slug}`}
-                      className="text-sm font-medium text-[#00CFFF] transition-colors hover:text-[#FFFFFF]"
+                      to={`/realisations/${item.slug}`}
+                      className="text-sm font-medium text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
                     >
-                      Découvrir le projet
+                      {isEn ? 'Explore project' : 'Découvrir le projet'}
                     </Link>
                     <a
-                      href={project.liveUrl}
+                      href={item.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Ouvrir ${project.name} dans un nouvel onglet`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-[#A7A7A7] transition-colors hover:text-[#00CFFF]"
+                      aria-label={`${isEn ? 'Open' : 'Ouvrir'} ${item.name}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-[#0066FF] transition-colors hover:text-[#38BDF8]"
                     >
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -332,51 +377,51 @@ export function HomePage() {
             ))}
           </div>
 
-          {/* 05-06 : Destina & ClientHub */}
+          {/* 05-06 */}
           <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {evolvingProjects.map((project) => (
+            {evolvingProjects.map(({ item, statusLabel }) => (
               <article
-                key={project.id}
-                className="group selah-card-interactive grid overflow-hidden rounded-sm border border-white/10 bg-[#151515] hover:border-[#005BFF]/65 sm:grid-cols-12"
+                key={item.id}
+                className="group selah-card-interactive grid overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] hover:border-[#0066FF] sm:grid-cols-12"
               >
                 <div className="sm:col-span-5">
                   <ProjectMedia
-                    project={project}
+                    project={item}
                     containerClassName="aspect-[4/3] w-full sm:aspect-auto sm:h-full"
                   />
                 </div>
                 <div className="flex flex-col justify-between p-6 sm:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#A7A7A7]">
-                      <span className="font-mono tabular-nums text-[#00CFFF]">
-                        {project.index}
+                      <span className="font-mono tabular-nums text-[#38BDF8]">
+                        {item.index}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span>{project.status}</span>
+                      <span>{statusLabel}</span>
                     </div>
                     <h3 className="mt-2.5 font-display text-2xl font-semibold text-[#FFFFFF]">
-                      {project.name}
+                      {item.name}
                     </h3>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#A7A7A7]">
-                      {project.shortDescription}
+                      {item.shortDescription}
                     </p>
                     <p className="mt-3 text-xs text-[#A7A7A7]/85">
-                      {project.technologies.join(' · ')}
+                      {item.technologies.join(' · ')}
                     </p>
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#1E3A8A]/55 pt-4">
                     <Link
-                      to={`/realisations/${project.slug}`}
-                      className="text-sm font-medium text-[#00CFFF] transition-colors hover:text-[#FFFFFF]"
+                      to={`/realisations/${item.slug}`}
+                      className="text-sm font-medium text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
                     >
-                      Voir l’étude de cas
+                      {isEn ? 'View case study' : 'Voir l’étude de cas'}
                     </Link>
                     <a
-                      href={project.liveUrl}
+                      href={item.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Ouvrir ${project.name}`}
-                      className="inline-flex h-9 w-9 items-center justify-center text-[#A7A7A7] transition-colors hover:text-[#00CFFF]"
+                      aria-label={`${isEn ? 'Open' : 'Ouvrir'} ${item.name}`}
+                      className="inline-flex h-9 w-9 items-center justify-center text-[#0066FF] transition-colors hover:text-[#38BDF8]"
                     >
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -388,35 +433,35 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION POURQUOI SELAH ? */}
-      <section className="border-b border-white/10 bg-[#0C0C0C] py-20 lg:py-28">
+      {/* SECTION POURQUOI SELAH */}
+      <section className="border-b border-[#1E3A8A]/50 bg-[#060B18] py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold tracking-[0.2em] text-[#00CFFF]">
-                Pourquoi SELAH ?
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#38BDF8]">
+                {isEn ? 'Why SELAH?' : 'Pourquoi SELAH ?'}
               </p>
-              <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] font-semibold leading-tight text-[#FFFFFF]">
-                {COMPANY.secondaryLine}
+              <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] font-semibold leading-tight text-[#38BDF8]">
+                {isEn ? EN_COMPANY.secondaryLine : COMPANY.secondaryLine}
               </h2>
               <p className="mt-6 text-sm leading-relaxed text-[#A7A7A7] sm:text-base">
-                Depuis Libreville, nous accompagnons les entrepreneurs, commerçants,
-                artisans, indépendants, PME et associations au Gabon et en Afrique
-                francophone pour construire des solutions web fiables et lisibles.
+                {isEn
+                  ? 'From Libreville, we support entrepreneurs, merchants, artisans, freelancers, SMEs, and associations across Gabon and French-speaking Africa to build reliable, clear web solutions.'
+                  : 'Depuis Libreville, nous accompagnons les entrepreneurs, commerçants, artisans, indépendants, PME et associations au Gabon et en Afrique francophone pour construire des solutions web fiables et lisibles.'}
               </p>
               <div
-                className="mt-8 h-[2px] w-16 bg-gradient-to-r from-[#005BFF] to-[#00CFFF]"
+                className="mt-8 h-[2px] w-16 bg-gradient-to-r from-[#0066FF] to-[#38BDF8]"
                 aria-hidden="true"
               />
             </div>
 
-            <div className="divide-y divide-white/10 border-t border-white/10 lg:col-span-7">
-              {WHY_SELAH.map((item) => (
+            <div className="divide-y divide-[#1E3A8A]/55 border-t border-[#1E3A8A]/55 lg:col-span-7">
+              {whyItems.map((item) => (
                 <div
                   key={item.index}
                   className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline"
                 >
-                  <span className="font-mono text-xs tabular-nums text-[#00CFFF] sm:col-span-1">
+                  <span className="font-mono text-xs tabular-nums text-[#38BDF8] sm:col-span-1">
                     {item.index}
                   </span>
                   <div className="sm:col-span-11">
@@ -435,23 +480,27 @@ export function HomePage() {
       </section>
 
       {/* SECTION FAQ APERÇU */}
-      <section className="border-b border-white/10 bg-[#050505] py-20 lg:py-28">
+      <section className="border-b border-[#1E3A8A]/50 bg-[#030712] py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 pb-10 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-[#00CFFF]">
-                Questions fréquentes
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#38BDF8]">
+                {isEn ? 'Frequently asked questions' : 'Questions fréquentes'}
               </p>
-              <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] font-semibold leading-tight text-[#FFFFFF]">
-                Réponses rapides avant de démarrer.
+              <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] font-semibold leading-tight text-[#38BDF8]">
+                {isEn
+                  ? 'Quick answers before we start.'
+                  : 'Réponses rapides avant de démarrer.'}
               </h2>
             </div>
             <Link
               to="/faq"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#00CFFF] underline decoration-[#00CFFF]/40 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#38BDF8] underline decoration-[#38BDF8]/45 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
             >
-              <span>Consulter toutes les questions</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {isEn ? 'See all questions' : 'Consulter toutes les questions'}
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
             </Link>
           </div>
 
@@ -460,24 +509,27 @@ export function HomePage() {
       </section>
 
       {/* SECTION APPEL À L'ACTION */}
-      <section className="bg-[#0C0C0C] py-20 lg:py-28">
+      <section className="bg-[#060B18] py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="relative overflow-hidden rounded-sm border border-[#005BFF]/40 bg-[#151515] px-7 py-14 text-center sm:px-14 lg:py-20">
+          <div className="relative overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] px-7 py-14 text-center shadow-[0_0_40px_rgba(0,102,255,0.12)] sm:px-14 lg:py-20">
             <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#005BFF] via-[#00CFFF] to-[#005BFF]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#0066FF] via-[#38BDF8] to-[#0066FF]"
               aria-hidden="true"
             />
-            <p className="text-xs font-semibold tracking-[0.22em] text-[#00CFFF]">
-              Démarrer une collaboration
+            <p className="text-xs font-semibold tracking-[0.22em] text-[#38BDF8]">
+              {isEn ? 'Start a collaboration' : 'Démarrer une collaboration'}
             </p>
             <h2 className="mx-auto mt-4 max-w-2xl font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-tight text-[#FFFFFF]">
-              Vous avez un projet en tête ? Parlons-en.
+              {isEn
+                ? 'Have a project in mind? Let’s talk.'
+                : 'Vous avez un projet en tête ? Parlons-en.'}
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#A7A7A7] sm:text-base">
-              Appelez le {COMPANY.phoneDisplay}, écrivez-nous sur WhatsApp ou à{' '}
+              {isEn ? 'Call' : 'Appelez le'} {COMPANY.phoneDisplay}
+              {isEn ? ', message us on WhatsApp, or email ' : ', écrivez-nous sur WhatsApp ou à '}
               <a
                 href={COMPANY.emailMailto}
-                className="text-[#FFFFFF] underline decoration-[#00CFFF]/50 underline-offset-4 hover:text-[#00CFFF]"
+                className="text-[#38BDF8] underline decoration-[#38BDF8]/50 underline-offset-4 hover:text-[#FFFFFF]"
               >
                 {COMPANY.email}
               </a>
@@ -486,17 +538,17 @@ export function HomePage() {
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
                 to="/contact"
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-8 py-3.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-8 py-3.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
               >
-                <span>Démarrer mon projet</span>
+                <span>{isEn ? 'Start my project' : 'Démarrer mon projet'}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
                 href={COMPANY.emailMailto}
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-sm border border-white/20 px-7 py-3.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-[#00CFFF] hover:text-[#00CFFF]"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] px-7 py-3.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-[#0066FF] hover:text-[#38BDF8]"
               >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                <span>Envoyer un e-mail</span>
+                <Mail className="h-4 w-4 text-[#0066FF]" aria-hidden="true" />
+                <span>{isEn ? 'Send an email' : 'Envoyer un e-mail'}</span>
               </a>
             </div>
           </div>

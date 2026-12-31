@@ -20,7 +20,7 @@ export function SmartImage({
   const [hasError, setHasError] = useState(false);
 
   return (
-    <div className={`relative overflow-hidden bg-[#151515] ${containerClassName}`}>
+    <div className={`relative overflow-hidden bg-[#0A0F1E] ${containerClassName}`}>
       {!hasError ? (
         <img
           src={src}
@@ -35,11 +35,11 @@ export function SmartImage({
         <div
           role="img"
           aria-label={alt}
-          className="flex h-full w-full flex-col items-center justify-center bg-[#151515] p-8 text-center"
+          className="flex h-full w-full flex-col items-center justify-center bg-[#0A0F1E] p-8 text-center"
         >
           <svg
             viewBox="0 0 64 64"
-            className="mb-4 h-10 w-10 text-[#00CFFF]"
+            className="mb-4 h-10 w-10 text-[#0066FF]"
             fill="none"
             aria-hidden="true"
           >
@@ -54,12 +54,12 @@ export function SmartImage({
             />
             <path
               d="M18 44L28 32L36 40L46 24"
-              stroke="#005BFF"
+              stroke="#38BDF8"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <circle cx="44" cy="18" r="2.5" fill="#00CFFF" />
+            <circle cx="44" cy="18" r="2.5" fill="#0066FF" />
           </svg>
           <p className="font-display text-lg text-[#FFFFFF]">{fallbackTitle}</p>
         </div>

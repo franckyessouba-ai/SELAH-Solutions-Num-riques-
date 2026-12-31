@@ -1,16 +1,18 @@
 /**
  * Palette officielle centralisée de SELAH | Solutions Numériques.
- * Alignée sur le logo officiel (noir profond, blanc, bleu électrique, cyan lumineux, gris).
+ * Thème noir profond renforcé par des accents bleu vif et bleu clair.
  */
 
 export const BRAND_THEME = {
-  background: '#050505',
-  surface: '#151515',
-  surfaceSoft: '#0C0C0C',
-  surfaceElevated: '#1B1B1B',
+  background: '#030712',
+  surface: '#0A0F1E',
+  surfaceSoft: '#060B18',
+  surfaceElevated: '#0E172E',
+  heroAccent: '#0A1F44',
+  borderBlue: '#1E3A8A',
   white: '#FFFFFF',
   graySecondary: '#A7A7A7',
-  blueElectric: '#005BFF',
-  blueHover: '#1A6EFF',
-  cyan: '#00CFFF',
+  blueElectric: '#0066FF',
+  blueHover: '#1A75FF',
+  blueLight: '#38BDF8',
 } as const;

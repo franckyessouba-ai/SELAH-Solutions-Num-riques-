@@ -7,7 +7,8 @@ export type ProjectCategory =
 
 export type ProjectStatus =
   | 'Développé et en ligne'
-  | 'En ligne · en évolution';
+  | 'En ligne · en évolution'
+  | 'En développement · non fonctionnel à 100%';
 
 export interface ProjectItem {
   id: string;
@@ -41,33 +42,34 @@ export const PROJECTS: ProjectItem[] = [
     index: '01',
     name: 'MaçonPro Gabon',
     category: 'Plateforme web',
-    status: 'Développé et en ligne',
+    status: 'En développement · non fonctionnel à 100%',
     schemaType: 'SoftwareApplication',
     applicationCategory: 'BusinessApplication',
     shortDescription:
-      'Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon.',
+      'Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon (projet en cours de développement, pas encore fonctionnel à 100 %).',
     problem:
       'Trouver rapidement un professionnel de la maçonnerie identifiable au Gabon demande souvent des recherches informelles et dispersées, aussi bien pour les particuliers que pour les porteurs de chantiers.',
     objective:
       'Faciliter la mise en relation entre clients et professionnels de la maçonnerie à travers une plateforme web claire, structurée et consultable sur mobile.',
     solution:
-      'Conception d’une interface web moderne avec React, TypeScript et Tailwind CSS, reliée à Supabase pour structurer les données de la plateforme.',
+      'Conception progressive d’une interface web moderne avec React, TypeScript et Tailwind CSS, reliée à Supabase pour structurer les données de la plateforme.',
     highlights: [
-      'Présentation claire du service de mise en relation entre clients et professionnels de la maçonnerie au Gabon.',
-      'Parcours web adaptatif pensé pour une consultation confortable sur smartphone comme sur ordinateur.',
+      'Prototype web présentant le concept de mise en relation entre clients et professionnels de la maçonnerie au Gabon.',
+      'Interface adaptative en cours d’ajustement pour smartphone et ordinateur.',
       'Socle technique combinant React, TypeScript, Tailwind CSS et Supabase.',
+      'Projet encore en phase de développement : certaines fonctionnalités ne sont pas encore finalisées ni opérationnelles à 100 %.',
     ],
     technicalNotes:
-      'Aucune difficulté critique documentée publiquement ; l’enjeu principal porte sur la lisibilité mobile et l’organisation claire des informations entre les profils.',
+      'Le projet est actuellement en cours de finalisation et n’est pas encore prêt pour un usage complet à 100 %.',
     currentResult:
-      'Plateforme accessible publiquement en ligne via Vercel à des fins de démonstration et de consultation.',
+      'Version préliminaire consultable en ligne via Vercel. Le projet n’est pas encore prêt ni fonctionnel à 100 %.',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Supabase'],
     liveUrl: 'https://maconpro-gabon-nine.vercel.app',
     image: '/src/assets/images/project_maconpro_1798725685431.jpg',
     imageAlt:
       'Illustration conceptuelle architecturale monochrome représentant MaçonPro Gabon, plateforme de mise en relation en maçonnerie au Gabon.',
     visualNotice: 'Illustration conceptuelle (non-capture de l’interface)',
-    nature: 'Projet développé par SELAH',
+    nature: 'Projet en cours de développement',
   },
   {
     id: 'quiz-africa',

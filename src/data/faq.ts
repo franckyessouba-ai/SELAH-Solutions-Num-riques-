@@ -33,7 +33,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'application-web',
     question: 'SELAH peut-elle développer une application web ?',
     answer:
-      'Oui. SELAH conçoit des applications web, plateformes de mise en relation, outils de gestion et prototypes (MVP) selon le périmètre défini avec le client. Des projets en ligne comme MaçonPro Gabon, ClientHub, Destina ou Quiz Africa illustrent concrètement ce type de réalisations.',
+      'Oui. SELAH conçoit des applications web, plateformes de mise en relation, outils de gestion et prototypes (MVP) selon le périmètre défini avec le client. Des projets en ligne comme ClientHub, Destina ou Quiz Africa — ainsi que MaçonPro Gabon, actuellement en cours de développement — illustrent concrètement ce type de réalisations.',
   },
   {
     id: 'commerce-pme',
@@ -57,7 +57,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'projets-developpes',
     question: 'Quels projets SELAH a-t-elle déjà développés ?',
     answer:
-      'Six projets sont présentés en détail dans le portfolio : MaçonPro Gabon (plateforme de mise en relation en maçonnerie au Gabon), Quiz Africa (application interactive de quiz culturel), Selah Showdown (jeu en ligne), Gabon Mots (jeu de mots mêlés), Destina (application chrétienne de mise en relation et d’échanges anonymes) et ClientHub (solution SaaS de gestion de la relation client pour entrepreneurs et commerces).',
+      'Six projets sont présentés en détail dans le portfolio : MaçonPro Gabon (plateforme de mise en relation en maçonnerie au Gabon, encore en développement et pas encore fonctionnelle à 100 %), Quiz Africa (application interactive de quiz culturel), Selah Showdown (jeu en ligne), Gabon Mots (jeu de mots mêlés), Destina (application chrétienne de mise en relation et d’échanges anonymes) et ClientHub (solution SaaS de gestion de la relation client pour entrepreneurs et commerces).',
   },
   {
     id: 'technologies-utilisees',

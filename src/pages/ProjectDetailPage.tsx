@@ -1,41 +1,55 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, getProjectBySlug } from '../data/projects';
+import { localizeProject } from '../data/enContent';
 import { COMPANY } from '../data/company';
+import { useLanguage } from '../context/LanguageContext';
 import { ProjectMedia } from '../components/ProjectMedia';
 import { StructuredData } from '../components/StructuredData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ProjectDetailPage() {
   const { slug = '' } = useParams();
-  const project = getProjectBySlug(slug);
+  const { language } = useLanguage();
+  const isEn = language === 'en';
+  const rawProject = getProjectBySlug(slug);
+  const localized = rawProject ? localizeProject(rawProject, language) : null;
+  const project = localized?.item;
 
   usePageMeta({
     title: project
-      ? `${project.name} — Étude de cas | ${COMPANY.fullName}`
-      : `Projet introuvable — ${COMPANY.fullName}`,
+      ? isEn
+        ? `${project.name} — Case study | ${COMPANY.fullName}`
+        : `${project.name} — Étude de cas | ${COMPANY.fullName}`
+      : isEn
+        ? `Project not found — ${COMPANY.fullName}`
+        : `Projet introuvable — ${COMPANY.fullName}`,
     description: project
       ? `${project.shortDescription} Technologies : ${project.technologies.join(', ')}.`
-      : 'Ce projet est introuvable dans le portfolio de SELAH | Solutions Numériques.',
+      : isEn
+        ? 'The requested project was not found in our portfolio.'
+        : 'Ce projet est introuvable dans le portfolio de SELAH | Solutions Numériques.',
   });
 
-  if (!project) {
+  if (!project || !localized) {
     return (
-      <section className="flex min-h-[60vh] items-center justify-center bg-[#050505] px-5 py-24 text-center">
+      <section className="flex min-h-[60vh] items-center justify-center bg-[#030712] px-5 py-24 text-center">
         <div className="max-w-lg">
-          <p className="font-mono text-sm tabular-nums text-[#00CFFF]">404</p>
+          <p className="font-mono text-sm tabular-nums text-[#38BDF8]">404</p>
           <h1 className="mt-3 font-display text-3xl font-semibold text-[#FFFFFF]">
-            Étude de cas introuvable
+            {isEn ? 'Case study not found' : 'Étude de cas introuvable'}
           </h1>
           <p className="mt-4 text-sm text-[#A7A7A7]">
-            Le projet demandé ne figure pas dans notre portfolio public.
+            {isEn
+              ? 'The requested project does not exist in our public portfolio.'
+              : 'Le projet demandé ne figure pas dans notre portfolio public.'}
           </p>
           <Link
             to="/realisations"
-            className="mt-8 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+            className="mt-8 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Retour aux réalisations</span>
+            <span>{isEn ? 'Back to projects' : 'Retour aux réalisations'}</span>
           </Link>
         </div>
       </section>
@@ -71,15 +85,22 @@ export function ProjectDetailPage() {
     <>
       <StructuredData id={`project-${project.slug}`} data={jsonLd} />
 
-      <section className="border-b border-white/10 bg-[#050505] py-14 lg:py-20">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <nav aria-label="Fil d’Ariane" className="text-xs text-[#A7A7A7]">
-            <Link to="/" className="transition-colors hover:text-[#00CFFF]">
-              Accueil
+      <section className="relative overflow-hidden border-b border-[#1E3A8A]/60 bg-gradient-to-br from-[#030712] via-[#06132E] to-[#0A1F44] py-14 lg:py-20">
+        <div
+          className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-[#0066FF]/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8">
+          <nav
+            aria-label={isEn ? 'Breadcrumb' : 'Fil d’Ariane'}
+            className="text-xs text-[#A7A7A7]"
+          >
+            <Link to="/" className="transition-colors hover:text-[#38BDF8]">
+              {isEn ? 'Home' : 'Accueil'}
             </Link>
             <span className="mx-2" aria-hidden="true">/</span>
-            <Link to="/realisations" className="transition-colors hover:text-[#00CFFF]">
-              Réalisations
+            <Link to="/realisations" className="transition-colors hover:text-[#38BDF8]">
+              {isEn ? 'Projects' : 'Réalisations'}
             </Link>
             <span className="mx-2" aria-hidden="true">/</span>
             <span className="text-[#FFFFFF]">{project.name}</span>
@@ -88,18 +109,34 @@ export function ProjectDetailPage() {
           <div className="mt-8 grid items-stretch gap-12 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-6">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#A7A7A7]">
-                <span className="font-mono tabular-nums text-[#00CFFF]">
+                <span className="font-mono tabular-nums text-[#38BDF8]">
                   {project.index}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{project.category}</span>
+                <span>{localized.categoryLabel}</span>
                 <span aria-hidden="true">·</span>
-                <span>{project.status}</span>
+                <span
+                  className={
+                    project.id === 'maconpro-gabon'
+                      ? 'font-medium text-[#38BDF8]'
+                      : ''
+                  }
+                >
+                  {localized.statusLabel}
+                </span>
               </div>
 
               <h1 className="mt-4 font-display text-[clamp(2.25rem,4vw,3.6rem)] font-semibold leading-[1.08] text-[#FFFFFF]">
                 {project.name}
               </h1>
+
+              {project.id === 'maconpro-gabon' && (
+                <div className="mt-5 rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] px-4 py-3 text-sm text-[#FFFFFF]">
+                  {isEn
+                    ? 'Notice: MaçonPro Gabon is currently in active development and is not yet ready or 100% functional.'
+                    : 'Remarque : MaçonPro Gabon est actuellement en cours de développement et n’est pas encore prêt ni fonctionnel à 100 %.'}
+                </div>
+              )}
 
               <p className="mt-5 text-base leading-relaxed text-[#FFFFFF]/90 sm:text-lg">
                 {project.shortDescription}
@@ -114,9 +151,17 @@ export function ProjectDetailPage() {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#005BFF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A6EFF]"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[#0066FF] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1A75FF]"
                 >
-                  <span>Ouvrir la démonstration</span>
+                  <span>
+                    {project.id === 'maconpro-gabon'
+                      ? isEn
+                        ? 'View preview (in dev)'
+                        : 'Voir l’aperçu (en cours)'
+                      : isEn
+                        ? 'Open live demo'
+                        : 'Ouvrir la démonstration'}
+                  </span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link
@@ -125,15 +170,17 @@ export function ProjectDetailPage() {
                       ? 'Création de site web'
                       : 'Application ou solution numérique'
                   )}`}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-white/20 px-6 py-3 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-[#00CFFF] hover:text-[#00CFFF]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-[#1E3A8A] px-6 py-3 text-sm font-medium text-[#38BDF8] transition-colors hover:border-[#0066FF] hover:text-[#FFFFFF]"
                 >
-                  Projet similaire ? Parlons-en
+                  {isEn
+                    ? 'Similar project? Let’s talk'
+                    : 'Projet similaire ? Parlons-en'}
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-sm border border-white/10 bg-[#151515]">
+              <div className="overflow-hidden rounded-sm border border-[#1E3A8A] bg-[#0A0F1E]">
                 <ProjectMedia
                   project={project}
                   priority
@@ -148,22 +195,26 @@ export function ProjectDetailPage() {
         </div>
       </section>
 
-      <section className="border-b border-white/10 bg-[#0C0C0C] py-16 lg:py-24">
+      <section className="border-b border-[#1E3A8A]/50 bg-[#060B18] py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="space-y-12 lg:col-span-8">
-              <article className="border-b border-white/10 pb-10">
-                <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                  Problème / besoin identifié
+              <article className="border-b border-[#1E3A8A]/50 pb-10">
+                <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                  {isEn
+                    ? 'Problem / identified need'
+                    : 'Problème / besoin identifié'}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#A7A7A7]">
                   {project.problem}
                 </p>
               </article>
 
-              <article className="border-b border-white/10 pb-10">
-                <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                  Objectif &amp; solution imaginée
+              <article className="border-b border-[#1E3A8A]/50 pb-10">
+                <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                  {isEn
+                    ? 'Objective & proposed solution'
+                    : 'Objectif & solution imaginée'}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#FFFFFF]/90">
                   {project.objective}
@@ -173,15 +224,17 @@ export function ProjectDetailPage() {
                 </p>
               </article>
 
-              <article className="border-b border-white/10 pb-10">
-                <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                  Fonctionnalités et points réels
+              <article className="border-b border-[#1E3A8A]/50 pb-10">
+                <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                  {isEn
+                    ? 'Actual features & highlights'
+                    : 'Fonctionnalités et points réels'}
                 </h2>
                 <ul className="mt-5 space-y-3 text-base leading-relaxed text-[#A7A7A7]">
                   {project.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-3">
                       <span
-                        className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-[#00CFFF]"
+                        className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-[#0066FF]"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -191,8 +244,10 @@ export function ProjectDetailPage() {
               </article>
 
               <article>
-                <h2 className="font-display text-2xl font-semibold text-[#FFFFFF]">
-                  Notes techniques &amp; état actuel
+                <h2 className="font-display text-2xl font-semibold text-[#38BDF8]">
+                  {isEn
+                    ? 'Technical notes & current status'
+                    : 'Notes techniques & état actuel'}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#A7A7A7]">
                   {project.technicalNotes}
@@ -204,40 +259,54 @@ export function ProjectDetailPage() {
             </div>
 
             <aside className="lg:col-span-4">
-              <div className="sticky top-24 rounded-sm border border-white/10 bg-[#151515] p-7">
-                <h2 className="text-xs font-semibold tracking-[0.18em] text-[#00CFFF]">
-                  Fiche synthétique
+              <div className="sticky top-24 rounded-sm border border-[#1E3A8A] bg-[#0A0F1E] p-7">
+                <h2 className="text-xs font-semibold tracking-[0.18em] text-[#38BDF8]">
+                  {isEn ? 'Project summary' : 'Fiche synthétique'}
                 </h2>
-                <dl className="mt-6 divide-y divide-white/10 text-sm">
+                <dl className="mt-6 divide-y divide-[#1E3A8A]/50 text-sm">
                   <div className="py-3.5">
-                    <dt className="text-xs text-[#A7A7A7]">Catégorie</dt>
+                    <dt className="text-xs text-[#A7A7A7]">
+                      {isEn ? 'Category' : 'Catégorie'}
+                    </dt>
                     <dd className="mt-1 font-medium text-[#FFFFFF]">
-                      {project.category}
+                      {localized.categoryLabel}
                     </dd>
                   </div>
                   <div className="py-3.5">
-                    <dt className="text-xs text-[#A7A7A7]">Statut actuel</dt>
-                    <dd className="mt-1 font-medium text-[#FFFFFF]">
-                      {project.status}
+                    <dt className="text-xs text-[#A7A7A7]">
+                      {isEn ? 'Current status' : 'Statut actuel'}
+                    </dt>
+                    <dd
+                      className={`mt-1 font-medium ${
+                        project.id === 'maconpro-gabon'
+                          ? 'text-[#38BDF8]'
+                          : 'text-[#FFFFFF]'
+                      }`}
+                    >
+                      {localized.statusLabel}
                     </dd>
                   </div>
                   <div className="py-3.5">
-                    <dt className="text-xs text-[#A7A7A7]">Technologies</dt>
+                    <dt className="text-xs text-[#A7A7A7]">
+                      {isEn ? 'Technologies' : 'Technologies'}
+                    </dt>
                     <dd className="mt-1 text-[#FFFFFF]">
                       {project.technologies.join(' · ')}
                     </dd>
                   </div>
                   <div className="py-3.5">
-                    <dt className="text-xs text-[#A7A7A7]">Lien de démonstration</dt>
+                    <dt className="text-xs text-[#A7A7A7]">
+                      {isEn ? 'Demo link' : 'Lien de démonstration'}
+                    </dt>
                     <dd className="mt-1">
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 break-all text-[#00CFFF] underline decoration-[#00CFFF]/40 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
+                        className="inline-flex items-center gap-1 break-all text-[#38BDF8] underline decoration-[#38BDF8]/45 underline-offset-4 transition-colors hover:text-[#FFFFFF]"
                       >
-                        <span>Visiter le site</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{isEn ? 'Open site' : 'Visiter le site'}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
                       </a>
                     </dd>
                   </div>
@@ -248,19 +317,21 @@ export function ProjectDetailPage() {
         </div>
       </section>
 
-      <section className="bg-[#050505] py-14">
+      <section className="bg-[#030712] py-14">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <Link
             to={`/realisations/${previousProject.slug}`}
-            className="group inline-flex items-center gap-3 text-sm text-[#A7A7A7] transition-colors hover:text-[#00CFFF]"
+            className="group inline-flex items-center gap-3 text-sm text-[#A7A7A7] transition-colors hover:text-[#38BDF8]"
           >
             <ArrowLeft
-              className="h-4 w-4 transition-transform group-hover:-translate-x-1"
+              className="h-4 w-4 text-[#0066FF] transition-transform group-hover:-translate-x-1"
               aria-hidden="true"
             />
             <span>
-              <span className="block text-xs text-[#A7A7A7]/70">Projet précédent</span>
-              <span className="font-display text-lg text-[#FFFFFF] group-hover:text-[#00CFFF]">
+              <span className="block text-xs text-[#A7A7A7]/70">
+                {isEn ? 'Previous project' : 'Projet précédent'}
+              </span>
+              <span className="font-display text-lg text-[#FFFFFF] group-hover:text-[#38BDF8]">
                 {previousProject.name}
               </span>
             </span>
@@ -268,23 +339,25 @@ export function ProjectDetailPage() {
 
           <Link
             to="/realisations"
-            className="text-xs font-semibold tracking-[0.16em] text-[#00CFFF] transition-colors hover:text-[#FFFFFF]"
+            className="text-xs font-semibold tracking-[0.16em] text-[#38BDF8] transition-colors hover:text-[#FFFFFF]"
           >
-            Tous les projets
+            {isEn ? 'All projects' : 'Tous les projets'}
           </Link>
 
           <Link
             to={`/realisations/${nextProject.slug}`}
-            className="group inline-flex items-center justify-end gap-3 text-right text-sm text-[#A7A7A7] transition-colors hover:text-[#00CFFF]"
+            className="group inline-flex items-center justify-end gap-3 text-right text-sm text-[#A7A7A7] transition-colors hover:text-[#38BDF8]"
           >
             <span>
-              <span className="block text-xs text-[#A7A7A7]/70">Projet suivant</span>
-              <span className="font-display text-lg text-[#FFFFFF] group-hover:text-[#00CFFF]">
+              <span className="block text-xs text-[#A7A7A7]/70">
+                {isEn ? 'Next project' : 'Projet suivant'}
+              </span>
+              <span className="font-display text-lg text-[#FFFFFF] group-hover:text-[#38BDF8]">
                 {nextProject.name}
               </span>
             </span>
             <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-1"
+              className="h-4 w-4 text-[#0066FF] transition-transform group-hover:translate-x-1"
               aria-hidden="true"
             />
           </Link>

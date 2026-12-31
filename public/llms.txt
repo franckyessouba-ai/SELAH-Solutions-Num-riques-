@@ -24,7 +24,7 @@
 Entrepreneurs, commerçants, artisans, indépendants, petites et moyennes entreprises, associations et organisations.
 
 ## Projets présentés (portfolio)
-1. **MaçonPro Gabon** — Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon. Technologies : React, TypeScript, Tailwind CSS, Supabase. Démo : https://maconpro-gabon-nine.vercel.app
+1. **MaçonPro Gabon** — Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon *(en cours de développement, pas encore prête ni fonctionnelle à 100 %)*. Technologies : React, TypeScript, Tailwind CSS, Supabase. Démo : https://maconpro-gabon-nine.vercel.app
 2. **Quiz Africa** — Application interactive de quiz et de divertissement autour des connaissances et de la culture. Technologies : Google AI Studio, Firebase, technologies frontend web. Démo : https://quiz-africa.vercel.app
 3. **Selah Showdown** — Jeu interactif proposant une expérience ludique en ligne. Technologies : HTML, CSS, JavaScript, Supabase. Démo : https://selah-showdown.vercel.app
 4. **Gabon Mots** — Jeu de mots mêlés proposant une expérience de réflexion et de divertissement. Technologies : HTML, CSS, JavaScript. Démo : https://gabon-mots.vercel.app
