@@ -1,0 +1,41 @@
+# SELAH | Solutions Numériques
+
+> Document informatif facultatif résumant l'identité, les services et les projets publics de SELAH | Solutions Numériques. Ce fichier ne constitue pas une garantie de référencement ni de citation par les moteurs de réponse.
+
+## Identité
+- Nom officiel : SELAH | Solutions Numériques
+- Activité : Agence de services numériques
+- Ville principale : Libreville
+- Pays : Gabon
+- Zone d'intervention : Gabon (priorité), Afrique francophone et international
+- Téléphone professionnel : 074 21 58 62 (+24174215862)
+- E-mail professionnel : selahgabon@gmail.com
+- WhatsApp officiel : https://wa.me/24174215862
+- Facebook : https://www.facebook.com/share/1AqzSVqpiW/
+- Instagram : https://www.instagram.com/selah.gabon?cnvx=eGl3ajh6enA2dWZz
+
+## Services proposés
+- Création de sites web : sites vitrines, sites professionnels multipages, sites de présentation commerciale, catalogues digitaux, sites personnalisés.
+- Applications et solutions numériques : applications web, outils de gestion, plateformes numériques, solutions personnalisées, prototypes et MVP.
+- Identité visuelle et design graphique : logos, cartes de visite digitales, affiches publicitaires, visuels réseaux sociaux, supports de communication.
+- Communication digitale : configuration WhatsApp Business, présentation digitale d'activité, supports promotionnels, accompagnement à la présence numérique.
+
+## Publics accompagnés
+Entrepreneurs, commerçants, artisans, indépendants, petites et moyennes entreprises, associations et organisations.
+
+## Projets présentés (portfolio)
+1. **MaçonPro Gabon** — Plateforme numérique de mise en relation entre clients et professionnels de la maçonnerie au Gabon. Technologies : React, TypeScript, Tailwind CSS, Supabase. Démo : https://maconpro-gabon-nine.vercel.app
+2. **Quiz Africa** — Application interactive de quiz et de divertissement autour des connaissances et de la culture. Technologies : Google AI Studio, Firebase, technologies frontend web. Démo : https://quiz-africa.vercel.app
+3. **Selah Showdown** — Jeu interactif proposant une expérience ludique en ligne. Technologies : HTML, CSS, JavaScript, Supabase. Démo : https://selah-showdown.vercel.app
+4. **Gabon Mots** — Jeu de mots mêlés proposant une expérience de réflexion et de divertissement. Technologies : HTML, CSS, JavaScript. Démo : https://gabon-mots.vercel.app
+5. **Destina** — Application numérique chrétienne de mise en relation et d'échanges anonymes, centrée sur la foi et les valeurs chrétiennes. Technologies : React, Firebase, Firestore. Démo : https://destina-alpha.vercel.app
+6. **ClientHub** — Solution SaaS de gestion de la relation client destinée aux entrepreneurs, commerces et petites entreprises. Technologies : React, Firebase. Démo : https://clienthub-sable.vercel.app
+
+## Pages principales du site
+- `/` : Accueil
+- `/services` : Services détaillés et tarifs indicatifs en FCFA
+- `/realisations` : Portfolio des 6 projets
+- `/realisations/:slug` : Études de cas individuelles (`maconpro-gabon`, `quiz-africa`, `selah-showdown`, `gabon-mots`, `destina`, `clienthub`)
+- `/a-propos` : Vision, mission, valeurs et approche de travail
+- `/faq` : Questions fréquentes
+- `/contact` : Coordonnées officielles et formulaire préparant un message WhatsApp

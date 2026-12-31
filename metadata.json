@@ -1,0 +1,6 @@
+{
+  "name": "SELAH | Solutions Numériques",
+  "description": "Agence numérique au Gabon spécialisée dans la création de sites web, applications web, identité visuelle et communication digitale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,35 @@
+# robots.txt — SELAH | Solutions Numériques
+# Toutes les pages publiques commerciales sont autorisées à l'exploration.
+# Après déploiement, remplacez l'URL du Sitemap ci-dessous par votre domaine officiel définitif.
+
+# Moteurs de recherche classiques
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Découverte et citation par ChatGPT Search (distinct de GPTBot)
+User-agent: OAI-SearchBot
+Allow: /
+
+# Crawler d'entraînement OpenAI (règle distincte de OAI-SearchBot)
+# Maintenu autorisé ici ; modifiez en "Disallow: /" uniquement si vous ne souhaitez pas l'entraînement.
+User-agent: GPTBot
+Allow: /
+
+# Autres moteurs de réponse et assistants IA
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+# Sitemap : à mettre à jour avec le domaine final après déploiement Vercel
+# Sitemap: https://VOTRE-DOMAINE-OFFICIEL/sitemap.xml
